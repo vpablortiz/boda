@@ -466,6 +466,20 @@ button, input { font: inherit; color: inherit; }
   line-height: 1.05;
 }
 
+.franja .boton-mapa { margin-top: 18px; box-shadow: none; }
+
+/* El dibujo del padre de Sara, tal cual: el blanco del papel se funde con el fondo. */
+.dibujo { margin: 0; padding: 28px 16px 30px; text-align: center; }
+.dibujo img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+
+.dibujo figcaption {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--tinta-suave);
+}
+
 .lugar-foto { display: block; width: 100%; object-fit: cover; }
 .lugar-foto.iglesia { aspect-ratio: 4 / 5; object-position: center 45%; }
 .lugar-foto.finca { aspect-ratio: 3 / 2; }
