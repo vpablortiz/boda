@@ -7,10 +7,13 @@
   const COLORES_PETALO = ['#F4B6CF', '#E98AB1', '#F1E0A0', '#F7C9DA', '#D9729E', '#F4B6CF', '#F1E0A0', '#E98AB1'];
   const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Script de Google conectado a la hoja de invitados (js/config.js). En local se usa el simulador de scripts/servir.mjs.
+  const API = window.BODA_API || (location.hostname === 'localhost' ? '/api-prueba' : '');
+
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const dos = (n) => String(n).padStart(2, '0');
-  const escapar = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Invitación: el slug va en la ruta (/ana-y-luis) o en ?i= ----------
 
@@ -23,11 +26,34 @@
   }
 
   const slug = leerSlug();
-  const invitacion = (window.INVITADOS || {})[slug] || null;
-  const solo = !!invitacion && invitacion.personas.length === 1;
 
-  $('#saludo').textContent = invitacion ? invitacion.hola : '¡Hola!';
-  $('#titulo-confirmar').textContent = !invitacion || solo ? '¿Nos confirmas?' : '¿Nos confirmáis?';
+  // Invitaciones de prueba (js/invitados.js): se ven igual pero no se guardan.
+  function invitacionDePrueba() {
+    const demo = (window.INVITADOS || {})[slug];
+    if (!demo) return null;
+    return {
+      hola: demo.hola,
+      saludo: demo.saludo,
+      personas: demo.personas.map((nombre) => ({ fila: null, nombre, asiste: '', bus: '', alergias: '' })),
+      guardar: false
+    };
+  }
+
+  async function cargarInvitacion() {
+    const demo = invitacionDePrueba();
+    if (demo || !slug || !API) return demo;
+    const respuesta = await fetch(`${API}?i=${encodeURIComponent(slug)}`);
+    const datos = await respuesta.json();
+    if (!datos.ok) return null;
+    return { hola: `Hola, ${datos.saludo}`, saludo: datos.saludo, personas: datos.personas, guardar: true };
+  }
+
+  async function guardarRespuesta(datos) {
+    // Texto plano para que el navegador no pida permiso previo (CORS) al script de Google.
+    const respuesta = await fetch(API, { method: 'POST', body: JSON.stringify(datos) });
+    const resultado = await respuesta.json();
+    if (!resultado.ok) throw new Error(resultado.error || 'no-guardado');
+  }
 
   // ---------- Cuenta atrás ----------
 
@@ -101,23 +127,47 @@
 
   const formulario = $('#formulario');
   const exito = $('#exito');
+  const cargando = $('#cargando');
 
-  if (!invitacion) {
-    $('#aviso-enlace').hidden = false;
-  } else {
+  async function iniciarConfirmacion() {
+    cargando.hidden = !slug;
+    let invitacion = null;
+    try {
+      invitacion = await cargarInvitacion();
+    } catch (err) {
+      invitacion = null;
+    }
+    cargando.hidden = true;
+
+    if (!invitacion) {
+      $('#aviso-enlace').hidden = false;
+      return;
+    }
+
+    const solo = invitacion.personas.length === 1;
+    $('#saludo').textContent = invitacion.hola;
+    $('#titulo-confirmar').textContent = solo ? '¿Nos confirmas?' : '¿Nos confirmáis?';
+    prepararFormulario(invitacion, solo);
+  }
+
+  function prepararFormulario(invitacion, solo) {
     formulario.hidden = false;
     $('#formulario-nombre').textContent = invitacion.saludo;
 
-    const respuestas = {};
+    const respuestas = invitacion.personas.map((p) => ({ asiste: p.asiste || '', bus: p.bus || '' }));
     const lista = $('#personas');
     const botonEnviar = $('#enviar');
     const falta = $('#falta');
+    const errorEnvio = $('#error-envio');
 
-    lista.innerHTML = invitacion.personas.map((nombre, i) => {
-      respuestas[nombre] = {};
-      const n = escapar(nombre);
+    const yaRespondido = $('#ya-respondido');
+    yaRespondido.hidden = !respuestas.some((r) => r.asiste);
+    if (solo) yaRespondido.textContent = 'Ya tenemos tu respuesta. Si cambia algo, puedes modificarla aquí.';
+
+    lista.innerHTML = invitacion.personas.map((persona, i) => {
+      const n = escapar(persona.nombre);
       return `
-<fieldset class="persona" data-nombre="${n}">
+<fieldset class="persona" data-i="${i}">
 <legend>${n}</legend>
 <div class="persona-campos">
 <div class="campo">
@@ -130,7 +180,7 @@
 <div class="persona-extra" hidden>
 <div class="campo">
 <label class="etiqueta" for="alergias-${i}">Alergias o intolerancias</label>
-<input class="entrada" id="alergias-${i}" type="text" placeholder="Ninguna / gluten, marisco…" autocomplete="off">
+<input class="entrada" id="alergias-${i}" type="text" maxlength="300" placeholder="Ninguna / gluten, marisco…" autocomplete="off" value="${escapar(persona.alergias || '')}">
 </div>
 <div class="campo">
 <p class="etiqueta">${solo ? '¿Usarás el autobús?' : '¿Usará el autobús?'}</p>
@@ -146,34 +196,48 @@
 
     function actualizarFormulario() {
       $$('.persona', lista).forEach((fs) => {
-        const r = respuestas[fs.dataset.nombre];
+        const r = respuestas[fs.dataset.i];
         $$('.opcion', fs).forEach((b) => b.setAttribute('aria-pressed', String(r[b.dataset.campo] === b.dataset.valor)));
         $('.persona-extra', fs).hidden = r.asiste !== 'si';
       });
-      const pendientes = invitacion.personas.filter((n) => !respuestas[n].asiste || (respuestas[n].asiste === 'si' && !respuestas[n].bus));
+      const pendientes = invitacion.personas.filter((p, i) => !respuestas[i].asiste || (respuestas[i].asiste === 'si' && !respuestas[i].bus));
       botonEnviar.disabled = pendientes.length > 0;
       falta.hidden = pendientes.length === 0;
-      falta.textContent = 'Falta por completar: ' + pendientes.join(', ') + '.';
+      falta.textContent = 'Falta por completar: ' + pendientes.map((p) => p.nombre).join(', ') + '.';
     }
 
     lista.addEventListener('click', (e) => {
       const boton = e.target.closest('.opcion');
       if (!boton) return;
-      respuestas[boton.closest('.persona').dataset.nombre][boton.dataset.campo] = boton.dataset.valor;
+      respuestas[boton.closest('.persona').dataset.i][boton.dataset.campo] = boton.dataset.valor;
+      errorEnvio.hidden = true;
       actualizarFormulario();
     });
 
-    botonEnviar.addEventListener('click', () => {
+    botonEnviar.addEventListener('click', async () => {
       const datos = {
         slug,
-        personas: invitacion.personas.map((nombre, i) => {
-          const r = respuestas[nombre];
+        personas: invitacion.personas.map((p, i) => {
+          const r = respuestas[i];
           const viene = r.asiste === 'si';
-          return { nombre, asiste: r.asiste, bus: viene ? r.bus : '', alergias: viene ? $('#alergias-' + i).value.trim() : '' };
+          return { fila: p.fila, asiste: r.asiste, bus: viene ? r.bus : '', alergias: viene ? $('#alergias-' + i).value.trim() : '' };
         })
       };
-      // v1: todavía no se guarda en ningún sitio (en la v2 se enviará al Google Sheet).
-      console.info('[v1] Respuesta sin guardar:', datos);
+
+      if (invitacion.guardar) {
+        botonEnviar.disabled = true;
+        botonEnviar.textContent = 'Enviando…';
+        errorEnvio.hidden = true;
+        try {
+          await guardarRespuesta(datos);
+        } catch (err) {
+          errorEnvio.hidden = false;
+          botonEnviar.textContent = 'Confirmar asistencia';
+          actualizarFormulario();
+          return;
+        }
+        botonEnviar.textContent = 'Confirmar asistencia';
+      }
 
       const nadieViene = datos.personas.every((p) => p.asiste === 'no');
       $('#exito-texto').textContent = nadieViene
@@ -188,6 +252,7 @@
     $('#modificar').addEventListener('click', () => {
       exito.hidden = true;
       formulario.hidden = false;
+      actualizarFormulario();
     });
 
     actualizarFormulario();
@@ -208,6 +273,8 @@
       icono.insertBefore(giro, icono.firstChild);
     });
   }
+
+  iniciarConfirmacion();
 
   // ---------- Lista de bodas: el sobre ----------
 

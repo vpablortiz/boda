@@ -20,6 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css?v=mxez5i5e">
 <script>document.documentElement.classList.add('js');</script>
+<script src="js/config.js?v=mxez5i5e" defer></script>
 <script src="js/invitados.js?v=mxez5i5e" defer></script>
 <script src="js/app.js?v=mxez5i5e" defer></script>
 </head>
@@ -211,6 +212,8 @@
 <h2 class="titulo" id="titulo-confirmar">¿Nos confirmas?</h2>
 </div>
 
+<p class="cargando" id="cargando" hidden>Buscando tu invitación…</p>
+
 <div class="aviso" id="aviso-enlace" hidden>
 <h3>Usa tu enlace personal</h3>
 <p>Para confirmar, entra desde el enlace que te enviamos por WhatsApp. ¿No lo encuentras? Escríbenos y te lo reenviamos.</p>
@@ -219,9 +222,11 @@
 <div class="formulario" id="formulario" hidden>
 <p class="etiqueta formulario-para">Invitación para</p>
 <p class="formulario-nombre" id="formulario-nombre"></p>
+<p class="ya-respondido" id="ya-respondido" hidden>Ya tenemos vuestra respuesta. Si cambia algo, podéis modificarla aquí.</p>
 <div id="personas"></div>
 <button class="boton-enviar" id="enviar" type="button" disabled>Confirmar asistencia</button>
 <p class="falta" id="falta" hidden></p>
+<p class="error-envio" id="error-envio" role="alert" hidden>No hemos podido guardar la respuesta. Revisa la conexión e inténtalo de nuevo.</p>
 </div>
 
 <div class="exito" id="exito" hidden>

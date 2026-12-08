@@ -714,6 +714,35 @@ button, input { font: inherit; color: inherit; }
 
 .boton-enviar:disabled { opacity: .5; cursor: default; }
 
+.cargando {
+  margin: 28px 0 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  color: var(--tinta-suave);
+}
+
+.ya-respondido {
+  margin: 4px 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #EEF2E4;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--hoja);
+}
+
+.error-envio {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: 16px;
+  color: #A8406F;
+  text-align: center;
+}
+
 .falta {
   margin: 10px 0 0;
   font-family: var(--serif);
