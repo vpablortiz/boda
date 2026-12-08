@@ -468,16 +468,48 @@ button, input { font: inherit; color: inherit; }
 
 .franja .boton-mapa { margin-top: 18px; box-shadow: none; }
 
-/* El dibujo del padre de Sara, tal cual: el blanco del papel se funde con el fondo. */
-.dibujo { margin: 0; padding: 28px 16px 30px; text-align: center; }
-.dibujo img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+/* El dibujo del padre de Sara, partido por la carretera: arriba la iglesia, abajo la finca.
+   El blanco del papel se funde con el fondo y la carretera se difumina entre las dos partes. */
+.lugares { padding: 8px 16px 10px; }
+.lugar + .lugar { margin-top: 44px; }
 
-.dibujo figcaption {
-  margin-top: 14px;
+.dibujo-parte { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+
+.dibujo-iglesia {
+  -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+}
+
+.dibujo-finca {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%);
+}
+
+.lugar-accion {
+  position: relative;
+  z-index: 2;
+  margin-top: -12px;
+  display: flex;
+  justify-content: center;
+}
+
+.dibujo-firma {
+  margin: 22px 0 0;
+  text-align: center;
   font-family: var(--serif);
   font-style: italic;
   font-size: 17px;
   color: var(--tinta-suave);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .lugar-foto { display: block; width: 100%; object-fit: cover; }
