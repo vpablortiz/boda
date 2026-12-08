@@ -471,6 +471,8 @@ button, input { font: inherit; color: inherit; }
 /* El dibujo del padre de Sara, partido por la carretera: arriba la iglesia, abajo la finca.
    El blanco del papel se funde con el fondo y la carretera se difumina entre las dos partes. */
 .lugares { padding: 8px 16px 10px; }
+.lugares-cabecera { margin-bottom: 18px; }
+.lugares-cabecera .titulo { font-size: min(56px, 14vw); white-space: nowrap; }
 .lugar + .lugar { margin-top: 44px; }
 
 .dibujo-parte { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
@@ -500,16 +502,6 @@ button, input { font: inherit; color: inherit; }
   font-style: italic;
   font-size: 17px;
   color: var(--tinta-suave);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 .lugar-foto { display: block; width: 100%; object-fit: cover; }
