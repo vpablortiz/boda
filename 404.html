@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=mxeyy68c">
+<link rel="stylesheet" href="css/estilos.css?v=mxez5i5e">
 <script>document.documentElement.classList.add('js');</script>
-<script src="js/invitados.js?v=mxeyy68c" defer></script>
-<script src="js/app.js?v=mxeyy68c" defer></script>
+<script src="js/invitados.js?v=mxez5i5e" defer></script>
+<script src="js/app.js?v=mxez5i5e" defer></script>
 </head>
 <body>
 <main class="pagina">
@@ -241,7 +241,7 @@
 <section id="regalo" class="seccion regalo">
 <div class="cabecera revelar">
 <h2 class="titulo">Lista de bodas</h2>
-<p class="texto">Chusquita dice que con vuestra presencia es suficiente. Nosotros estamos de acuerdo… aunque por si acaso, os dejamos esto aquí.</p>
+<p class="texto">Chusquita dice que vuestra presencia es el mejor regalo. Nosotros estamos de acuerdo… aunque por si acaso, os dejamos esto aquí.</p>
 </div>
 
 <div class="sobre-zona">
@@ -250,12 +250,9 @@
 <span class="sobre-fondo" aria-hidden="true"></span>
 <div class="sobre-carta">
 <p class="etiqueta">Nuestra cuenta</p>
-<p class="iban" id="iban">ES77 1583 0001 1391 4348 6074</p>
+<button class="iban" id="iban" type="button" aria-describedby="aviso-copia">ES77 1583 0001 1391 4348 6074</button>
 <p class="titulares">Titulares: Sara y Pablo</p>
-<button class="boton-copiar" id="copiar-iban" type="button" hidden>
-<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
-<span id="copiar-texto">Copiar IBAN</span>
-</button>
+<p class="aviso-copia" id="aviso-copia" aria-live="polite">Toca el número para copiarlo</p>
 </div>
 <img class="chusquita" src="img/chusquita.webp" alt="Pablo sujetando a Chusquita, que levanta una patita" width="520" height="761" loading="lazy">
 <svg class="sobre-bolsillo" viewBox="0 0 300 196" preserveAspectRatio="none" aria-hidden="true">
