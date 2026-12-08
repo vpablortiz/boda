@@ -213,21 +213,24 @@
 
   const sobre = $('#sobre');
   const abrirSobre = $('#abrir-sobre');
-  const copiar = $('#copiar-iban');
+  const iban = $('#iban');
+  const avisoCopia = $('#aviso-copia');
 
   abrirSobre.addEventListener('click', () => {
     sobre.classList.add('abierto');
     abrirSobre.hidden = true;
     $('#toca-sobre').hidden = true;
-    copiar.hidden = false;
   });
 
-  copiar.addEventListener('click', async () => {
+  // El IBAN se copia al tocarlo.
+  iban.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(IBAN);
+      avisoCopia.textContent = '¡Copiado!';
+      avisoCopia.classList.add('copiado');
     } catch (err) {
       // Sin permiso de portapapeles: el IBAN sigue visible para copiarlo a mano.
+      avisoCopia.textContent = 'Mantén pulsado el número para copiarlo';
     }
-    $('#copiar-texto').textContent = '¡Copiado!';
   });
 })();
